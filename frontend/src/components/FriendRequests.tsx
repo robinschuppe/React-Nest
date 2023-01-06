@@ -1,6 +1,5 @@
 import { IoSearchOutline } from "react-icons//io5";
 import { RxCross1 } from "react-icons/rx";
-import { motion, AnimatePresence } from "framer-motion";
 import { useAppSelector } from "../app/hooks";
 import { useEffect, useState } from "react";
 import { FriendRequestItem } from "./";
@@ -48,36 +47,14 @@ const FriendRequests = () => {
           placeholder="Search"
           className="w-full border-none bg-transparent outline-none"
         />
-
-        <AnimatePresence>
-          {searchTerm.length === 0 ? (
-            <motion.div
-              key="search"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-            >
-              <IoSearchOutline className="absolute right-4 top-1/2 translate-y-[-50%]  text-xl text-d-white" />
-            </motion.div>
-          ) : (
-            <motion.div
-              key="clear"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-            >
-              <RxCross1
-                onClick={() => setSearchTerm("")}
-                className="absolute right-4 top-1/2 translate-y-[-50%] cursor-pointer text-xl text-d-gray hover:text-d-white"
-              />
-            </motion.div>
-          )}
-        </AnimatePresence>
-        {/* {searchTerm.length ? (
-         
+        {searchTerm.length === 0 ? (
+          <IoSearchOutline className="rotate text-xl text-d-white" />
         ) : (
-          <IoSearchOutline className="text-xl text-d-white" />
-        )} */}
+          <RxCross1
+            onClick={() => setSearchTerm("")}
+            className="rotate cursor-pointer text-xl text-d-gray hover:text-d-white"
+          />
+        )}
       </div>
       <div className="ml-[30px] mr-5 mt-2">
         <h2 className="text-xs font-semibold uppercase">

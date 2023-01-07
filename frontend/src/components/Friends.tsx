@@ -3,27 +3,44 @@ import { RxCross1 } from "react-icons/rx";
 import { useAppSelector } from "../app/hooks";
 import { useEffect, useState } from "react";
 import { FriendItem } from "./";
-import { selectAllFriends } from "../features/friends/friends";
 import { Friend } from "../types";
 import { selectUser } from "../features/auth/auth";
 
 const Friends = () => {
-  const allFriends = useAppSelector(selectAllFriends);
+  const { onlineFriends, offlineFriends } = useAppSelector(
+    (state) => state.friends
+  );
 
   const user = useAppSelector(selectUser);
 
-  const [friends, setFriends] = useState<Array<Friend>>(allFriends);
+  const [localOnlineFriends, setLocalOnlineFriends] =
+    useState<Array<Friend>>(onlineFriends);
+  const [localOfflineFriends, setLocalOfflineFriends] =
+    useState<Array<Friend>>(offlineFriends);
 
   const [searchTerm, setSearchTerm] = useState("");
 
   useEffect(() => {
-    setFriends(allFriends);
-  }, [allFriends]);
+    setLocalOnlineFriends(onlineFriends);
+  }, [onlineFriends]);
+
+  useEffect(() => {
+    setLocalOfflineFriends(offlineFriends);
+  }, [offlineFriends]);
 
   useEffect(() => {
     if (searchTerm.trim()) {
-      setFriends(
-        allFriends.filter((friend) => {
+      setLocalOnlineFriends(
+        onlineFriends.filter((friend) => {
+          const isSender = friend.sender?.id === user?.id;
+          const toShow = isSender ? friend.receiver : friend.sender;
+          return toShow?.username
+            .toLowerCase()
+            .includes(searchTerm.toLowerCase());
+        })
+      );
+      setLocalOfflineFriends(
+        offlineFriends.filter((friend) => {
           const isSender = friend.sender?.id === user?.id;
           const toShow = isSender ? friend.receiver : friend.sender;
           return toShow?.username
@@ -32,7 +49,8 @@ const Friends = () => {
         })
       );
     } else {
-      setFriends(allFriends);
+      setLocalOnlineFriends(onlineFriends);
+      setLocalOfflineFriends(offlineFriends);
     }
   }, [searchTerm]);
 
@@ -57,10 +75,10 @@ const Friends = () => {
       </div>
       <div className="ml-[30px] mr-5 mt-2">
         <h2 className="text-xs font-semibold uppercase">
-          All Friends – {friends.length}
+          All Friends – {localOnlineFriends.length + localOfflineFriends.length}
         </h2>
       </div>
-      {friends.length === 0 ? (
+      {localOnlineFriends.length + localOfflineFriends.length === 0 ? (
         <div className="flex h-full w-full items-center justify-center">
           <div className="flex flex-col items-center">
             <div className="h-[220px] w-[420px]">
@@ -76,8 +94,11 @@ const Friends = () => {
         </div>
       ) : (
         <ul className="mt-4">
-          {friends.map((friend) => (
-            <FriendItem key={friend.id} friend={friend} />
+          {localOnlineFriends.map((friend) => (
+            <FriendItem online={true} key={friend.id} friend={friend} />
+          ))}
+          {localOfflineFriends.map((friend) => (
+            <FriendItem online={false} key={friend.id} friend={friend} />
           ))}
         </ul>
       )}
